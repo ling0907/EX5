@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据可视化展示</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>数据可视化展示</h1>
+        <nav>
+            <button class="nav-btn active" data-chart="stock">股票价格</button>
+            <button class="nav-btn" data-chart="sales">销量对比</button>
+            <button class="nav-btn" data-chart="languages">编程语言</button>
+            <button class="nav-btn" data-chart="quadratic">二次函数</button>
+            <button class="nav-btn" data-chart="tangent">正切函数</button>
+        </nav>
+        
+        <div class="data-controls">
+            <button class="data-btn" onclick="showDataInput()">📊 数据输入</button>
+            <button class="data-btn" onclick="showExcelUpload()">📁 Excel导入</button>
+            <button class="nav-btn" data-chart="customChartPanel">自定义图表</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="stock" class="chart-section active">
+            <h2>1. 股票价格48小时波动图</h2>
+            <div class="chart-container">
+                <canvas id="stockChart"></canvas>
+            </div>
+        </section>
+
+        <section id="sales" class="chart-section">
+            <h2>2. 全国总销量与华东区销量对比</h2>
+            <div class="chart-container">
+                <canvas id="salesChart"></canvas>
+            </div>
+        </section>
+
+        <section id="languages" class="chart-section">
+            <h2>3. 最喜爱的编程语言</h2>
+            <div class="chart-container">
+                <canvas id="languagesChart"></canvas>
+            </div>
+        </section>
+
+        <section id="quadratic" class="chart-section">
+            <h2>4. 二次函数 y = x²</h2>
+            <div class="chart-container">
+                <canvas id="quadraticChart"></canvas>
+            </div>
+        </section>
+
+        <section id="tangent" class="chart-section">
+            <h2>5. 正切函数 y = tan(x)</h2>
+            <div class="chart-container">
+                <canvas id="tangentChart"></canvas>
+            </div>
+        </section>
+
+        <!-- 自定义图表面板 -->
+        <section id="customChartPanel" class="chart-section">
+            <h2>自定义图表</h2>
+            <div class="chart-container">
+                <canvas id="customChart"></canvas>
+            </div>
+        </section>
+
+        <!-- 数据输入面板 -->
+        <section id="dataInput" class="data-panel">
+            <h2>📊 数据输入</h2>
+            <div class="input-container">
+                <div class="input-group">
+                    <label>图表类型:</label>
+                    <select id="chartType">
+                        <option value="line">折线图</option>
+                        <option value="bar">柱状图</option>
+                        <option value="scatter">散点图</option>
+                        <option value="pie">饼图</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>图表标题:</label>
+                    <input type="text" id="chartTitle" placeholder="输入图表标题">
+                </div>
+                
+                <div class="input-group">
+                    <label>X轴数据 (用逗号分隔):</label>
+                    <textarea id="xData" placeholder="例如: 1,2,3,4,5,6"></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label>Y轴数据 (用逗号分隔):</label>
+                    <textarea id="yData" placeholder="例如: 10,15,13,17,21,25"></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label>数据标签 (可选，用逗号分隔):</label>
+                    <input type="text" id="dataLabels" placeholder="例如: 一月,二月,三月,四月,五月,六月">
+                </div>
+                
+                <div class="button-group">
+                    <button class="submit-btn" onclick="generateChartFromData()">生成图表</button>
+                    <button class="cancel-btn" onclick="hideDataInput()">取消</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Excel导入面板 -->
+        <section id="excelUpload" class="data-panel">
+            <h2>📁 Excel导入</h2>
+            <div class="input-container">
+                <div class="input-group">
+                    <label>选择Excel文件:</label>
+                    <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)">
+                </div>
+                
+                <div class="input-group">
+                    <label>工作表名称:</label>
+                    <input type="text" id="sheetName" placeholder="留空使用第一个工作表">
+                </div>
+                
+                <div class="input-group">
+                    <label>数据范围 (例如 A1:B10):</label>
+                    <input type="text" id="dataRange" placeholder="留空自动检测数据范围">
+                </div>
+                
+                <div class="input-group">
+                    <label>图表类型:</label>
+                    <select id="excelChartType">
+                        <option value="line">折线图</option>
+                        <option value="bar">柱状图</option>
+                        <option value="scatter">散点图</option>
+                    </select>
+                </div>
+                
+                <div class="button-group">
+                    <button class="submit-btn" onclick="generateChartFromExcel()">生成图表</button>
+                    <button class="cancel-btn" onclick="hideExcelUpload()">取消</button>
+                </div>
+            </div>
+            
+            <div class="excel-preview" id="excelPreview" style="display:none;">
+                <h3>数据预览:</h3>
+                <div id="previewTable"></div>
+            </div>
+        </section>
+
+        <!-- 自定义图表面板 -->
+        <section id="customChart" class="data-panel">
+            <h2>📈 自定义图表</h2>
+            <div class="input-container">
+                <div class="input-group">
+                    <label>选择现有图表:</label>
+                    <select id="existingChart" onchange="loadExistingChart()">
+                        <option value="stock">股票价格</option>
+                        <option value="sales">销量对比</option>
+                        <option value="languages">编程语言</option>
+                        <option value="quadratic">二次函数</option>
+                        <option value="tangent">正切函数</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>修改标题:</label>
+                    <input type="text" id="customTitle" placeholder="新的图表标题">
+                </div>
+                
+                <div class="input-group">
+                    <label>颜色主题:</label>
+                    <select id="colorTheme">
+                        <option value="default">默认</option>
+                        <option value="warm">暖色系</option>
+                        <option value="cool">冷色系</option>
+                        <option value="monochrome">单色系</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>图表样式:</label>
+                    <div class="style-options">
+                        <label><input type="checkbox" id="showGrid"> 显示网格</label>
+                        <label><input type="checkbox" id="showLegend" checked> 显示图例</label>
+                        <label><input type="checkbox" id="enableAnimation"> 启用动画</label>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="submit-btn" onclick="applyCustomSettings()">应用设置</button>
+                    <button class="cancel-btn" onclick="hideCustomChart()">取消</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 数据可视化项目</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
